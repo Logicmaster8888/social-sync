@@ -19,7 +19,7 @@ router.get('/editProfile', (req, res) =>{
     res.render('editProfile');
 })
 
-router.get('/profile', (req, res) =>{
+router.get('/blog/profile', (req, res) =>{
     res.render('profile');
 })
 

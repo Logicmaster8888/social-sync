@@ -326,6 +326,7 @@ app.get('/', (req, res) => {
 
 
 // Start the server
+require('./src/controllers/profile').registerSocialSyncProfileRoutes(app);
 app.listen(PORT, () => { // callback V
     console.log("Social Media Sync IN SYNC!", PORT); // CALL BACK Console.log
 });

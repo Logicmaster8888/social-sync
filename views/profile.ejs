@@ -1,121 +1,120 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Account</title>
-    <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/forms.css">  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= (profile && profile.displayName) || 'SocialSync Member' %> — SocialSync</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/socialsync.css">
+  <% if (scopedCss) { %>
+  <style id="socialsync-custom-css"><%- scopedCss %></style>
+  <% } %>
 </head>
 <body>
-    <div class="container custom">
-        <form action="/login" method="POST" class="login-form custom">
-            <h2>Login</h2>
-            <label for="username">Username:</label>
-            <input type="text" id="username" name="username" placeholder="Enter username">
-            <label for="password">Password:</label>
-            <input type="password" id="password" name="password" placeholder="Enter password">
-            <button type="submit">Login</button>
-        </form>
-    </div>
-    
-    <%- include('./partials/navbar.ejs', { header: 'Your Header Value' }) %>
+  <div id="socialsync-canvas" class="ss-shell">
+    <header class="ss-topbar">
+      <div class="ss-brand">SocialSync</div>
+      <nav class="ss-nav">
+        <a href="/">Home</a>
+        <a href="/profile" aria-current="page">Profile</a>
+        <a href="/blog/profile">Legacy Account</a>
+      </nav>
+    </header>
 
-    <h1>Your Account</h1>
+    <section class="ss-status-bar">
+      <div><strong>Mood:</strong> <%= (profile && profile.mood) || 'online' %></div>
+      <div>
+        <strong>Now Playing:</strong>
+        <% if (profile && profile.songUrl) { %>
+          <a href="<%= profile.songUrl %>" rel="nofollow noopener"><%= profile.songTitle || 'Track' %></a>
+        <% } else { %>
+          <%= (profile && profile.songTitle) || 'Track 01 - Local Loop' %>
+        <% } %>
+      </div>
+    </section>
 
-    <form action="/save-profile-picture" method="POST">
-        <form action="/save-profile-picture" method="post" enctype="multipart/form-data">
-        <%- include('./partials/profilePhoto.ejs')%>
-        <%- include('./partials/profileInputs.ejs')%>
-        <input type="file" name="profilePicture">
-    </form>
+    <main class="ss-grid">
+      <aside class="ss-col-left">
+        <section class="ss-card">
+          <h1><%= (profile && profile.displayName) || 'SocialSync Member' %></h1>
+          <p class="ss-tagline"><%= (profile && profile.tagline) || '' %></p>
+          <p><%= (profile && profile.bio) || '' %></p>
+        </section>
 
-    <form action="/api/BlogPost" method="POST">
-        <button type="submit">Submit Blog Post</button>
-    </form>
+        <section class="ss-card">
+          <h2>Interests</h2>
+          <dl class="ss-interests">
+            <dt>General</dt><dd><%= (profile && profile.interests && profile.interests.general) || '—' %></dd>
+            <dt>Music</dt><dd><%= (profile && profile.interests && profile.interests.music) || '—' %></dd>
+            <dt>Movies</dt><dd><%= (profile && profile.interests && profile.interests.movies) || '—' %></dd>
+            <dt>Books</dt><dd><%= (profile && profile.interests && profile.interests.books) || '—' %></dd>
+            <dt>Heroes</dt><dd><%= (profile && profile.interests && profile.interests.heroes) || '—' %></dd>
+          </dl>
+        </section>
+      </aside>
 
-    <a href="/">Go Back</a>
+      <section class="ss-col-right">
+        <section class="ss-card">
+          <h2>Blurbs</h2>
+          <p><%= (profile && profile.meetBio) || '' %></p>
+        </section>
+
+        <section class="ss-card">
+          <h2>Top 8</h2>
+          <div class="ss-top8">
+            <% ((profile && profile.top8) || []).forEach(function(slot) { %>
+              <div class="ss-top8-tile">
+                <img src="<%= slot.avatar || '/images/default-avatar.png' %>" alt="<%= slot.name %>">
+                <span><%= slot.name %></span>
+              </div>
+            <% }); %>
+          </div>
+        </section>
+
+        <section class="ss-card">
+          <h2>Wall &amp; Comments</h2>
+          <form action="/comments" method="POST" class="ss-form">
+            <label for="comment-author">Author</label>
+            <input id="comment-author" name="author" type="text" value="<%= (activeUser && activeUser.username) || '' %>" placeholder="Guest">
+            <label for="comment-body">Comment</label>
+            <textarea id="comment-body" name="body" rows="3" required></textarea>
+            <button type="submit">Post Comment</button>
+          </form>
+
+          <ul class="ss-comments">
+            <% (comments || []).forEach(function(c) { %>
+              <li class="ss-comment">
+                <div class="ss-comment-meta">
+                  <strong><%= c.author || 'Guest' %></strong>
+                  <span><%= c.createdAt || '' %></span>
+                </div>
+                <p><%= c.body %></p>
+              </li>
+            <% }); %>
+          </ul>
+        </section>
+
+        <details class="ss-card">
+          <summary>Edit Profile &amp; Scoped CSS</summary>
+          <form action="/editProfile/updateProfile" method="POST" class="ss-form">
+            <label for="displayName">Display Name</label>
+            <input id="displayName" name="displayName" type="text" value="<%= (profile && profile.displayName) || '' %>">
+            <label for="tagline">Tagline / Status</label>
+            <input id="tagline" name="tagline" type="text" value="<%= (profile && profile.tagline) || '' %>">
+            <label for="mood">Mood</label>
+            <input id="mood" name="mood" type="text" value="<%= (profile && profile.mood) || '' %>">
+            <label for="songTitle">Song Title</label>
+            <input id="songTitle" name="songTitle" type="text" value="<%= (profile && profile.songTitle) || '' %>">
+            <label for="bio">About Me</label>
+            <textarea id="bio" name="bio" rows="3"><%= (profile && profile.bio) || '' %></textarea>
+            <label for="customCss">Scoped CSS (applies inside #socialsync-canvas)</label>
+            <textarea id="customCss" name="customCss" rows="4"><%= (profile && profile.customCss) || '' %></textarea>
+            <label><input type="checkbox" name="resetClassicTheme" value="1"> Reset custom CSS</label>
+            <button type="submit">Save Profile</button>
+          </form>
+        </details>
+      </section>
+    </main>
+  </div>
 </body>
 </html>
-<!-- 
--------------------------------------------------------------------------------------
-// Title: Express Tutorial - EJS Layouts and Partials tutorial
-Author: The Net Ninja
-Source: YouTube https://www.youtube.com/watch?v=lYVKbAn5Od0
-Date: March - 5-15th
-ttps://github.com/RaddyTheBrand/Node...
-
-
-Title: MongoDB Tutorial for Beginners - Full Course in 3 Hours
-Author: freeCodeCamp.org 
-Source: YouTube https://www.youtube.com/watch?v=-PTtTy8YwQA
-Date: March - 5-15th
-
-Title: Creating a CRUD API with Node.js, Express, and MongoDB
-Author: Traversy Media 
-Source: YouTube https://www.youtube.com/watch?v=fgTGADljAeg
-Date: arch - 5-17th
-ttps://github.com/RaddyTheBrand/Node...
-
-
-Title: Build a REST API with Node.js, Express, and MongoDB
-Author: Traversy Media 
-Source: YouTube https://www.youtube.com/watch?v=ofme2o29ngU
-Date: Accessed on arch - 5-15th
-https://github.com/WebDevSimplified/Y...
-
-
-Title: Build A Restful Api With Node.js Express & MongoDB | Rest Api Tutorial
-Author: Code With Mosh https://www.youtube.com/watch?v=9OfL9H6AmhQ
-Source: YouTube
- https://github.com/devtamin/Node-API
- arch - 5-15th
-
-
-Title: JavaScript ES6 Modules
-Author: The Net Ninja
-Source: YouTube https://www.youtube.com/watch?v=H9M02of22z4&t=1510s
-https://github.com/dmalvia/Express_Mo...
-arch - 5-15th
-
-Authors: Billie Heidelberg, Justin White, Andrew Deitrick
-Date: 3/24
-Code Version: Latest 3/18
-Availability: Static ASSETS on GitHub (Note: I assumed this is part of the MVC and EJS lesson)
-Title: REST: CREATE
-https://git.generalassemb.ly/SEIR-Pixel-Pandas/Express-Fundamentals/blob/main/Lessons/7.%20REST:%20New%20%2B%20Create%20Routes.md
-
-Authors: Billie Heidelberg, Justin White, Andrew Deitrick
-Date: 3/24
-Code Version: Latest 3/18
-Availability: REST: CREATE on GitHub
-Title: REST: DELETE
-https://git.generalassemb.ly/SEIR-Pixel-Pandas/Express-Fundamentals/blob/main/Lessons/8.%20REST:%20Delete.md
-Authors: Billie Heidelberg, Justin White, Andrew Deitrick
-Date: 3/24
-Code Version: Latest 3/18
-Availability: REST: DELETE on GitHub
-https://git.generalassemb.ly/SEIR-Pixel-Pandas/Express-Fundamentals/blob/main/Lessons/10.%20EJS%20Partials.md
-
-Title: EJS Partials
-
-Authors: Billie Heidelberg, Justin White, Andrew Deitrick
-Date: 3/24
-Code Version: Latest 3/18
-Availability: EJS Partials on GitHub
-Title: CRUD with Mongosh
-https://git.generalassemb.ly/SEIR-Pixel-Pandas/Mongo-Mongoose-Fundamentals/blob/main/Lessons/3.%20CRUD%20with%20Mongosh.md
-
-Authors: Justin White, Andrew Deitrick Billie Heidelberg
-Date: 3/24
-Code Version: Latest 3/18
-Availability: CRUD with Mongosh on GitHub
-Title: REST APIs and CRUD
-https://git.generalassemb.ly/SEIR-Pixel-Pandas/Internet-Fundamentals/blob/main/Lessons/3.%20REST%20APIs%20%26%20CRUD.md
-
-Authors: Justin White, Andrew Deitrick Billie Heidelberg
-Date: 3/24
-Code Version: Latest 3/18
-Availability: REST APIs and CRUD on GitHub
-Title: Authentication
-https://git.generalassemb.ly/SEIR-Pixel-Pandas/Express-Fundamentals/blob/main/Lessons/12.%20User%20Auth/BuildMe1_intro.md -->
