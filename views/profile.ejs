@@ -32,10 +32,59 @@
         <% if (profile && profile.songUrl) { %>
           <a href="<%= profile.songUrl %>" rel="nofollow noopener"><%= profile.songTitle || 'Track' %></a>
         <% } else { %>
-          <%= (profile && profile.songTitle) || 'Track 01 - Local Loop' %>
+          <%= (profile && profile.songTitle) || 'Deck the Halls (Synth Bells)' %>
         <% } %>
       </div>
     </section>
+
+    <section class="ss-card ss-audio-player" style="margin-top:12px;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between;">
+        <div>
+          <strong>Now Playing:</strong>
+          <span id="ss-track-title"><%= (profile && profile.songTitle) || 'Deck the Halls (Synth Bells)' %></span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <input id="ss-audio-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a">
+          <button id="ss-audio-upload-btn" type="button" class="ss-btn">Upload &amp; Play</button>
+        </div>
+      </div>
+      <audio id="ss-audio-el" controls preload="metadata" style="width:100%;margin-top:10px;" src="<%= (profile && profile.songUrl) || '' %>"></audio>
+    </section>
+
+    <script>
+      (() => {
+        const input = document.getElementById('ss-audio-file');
+        const btn = document.getElementById('ss-audio-upload-btn');
+        const audio = document.getElementById('ss-audio-el');
+        const titleEl = document.getElementById('ss-track-title');
+        if (!input || !btn || !audio) return;
+        btn.addEventListener('click', async () => {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          btn.disabled = true;
+          btn.textContent = 'Uploading...';
+          try {
+            const res = await fetch('/uploads/audio', {
+              method: 'POST',
+              headers: {
+                'Content-Type': file.type || 'application/octet-stream',
+                'X-File-Name': encodeURIComponent(file.name)
+              },
+              body: file
+            });
+            const data = await res.json();
+            if (data && data.ok && data.audioUrl) {
+              audio.src = data.audioUrl;
+              if (titleEl && data.title) titleEl.textContent = decodeURIComponent(data.title);
+              await audio.play().catch(() => {});
+            }
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Upload & Play';
+          }
+        });
+      })();
+    </script>
 
     <main class="ss-grid">
       <aside class="ss-col-left">

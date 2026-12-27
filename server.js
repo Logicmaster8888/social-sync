@@ -325,6 +325,31 @@ app.get('/', (req, res) => res.redirect('/profile'));
 
 // Start the server
 require('./src/controllers/profile').registerSocialSyncProfileRoutes(app);
+
+app.use('/uploads', express.static(require('path').join(__dirname, 'uploads')));
+app.post('/uploads/audio', express.raw({ type: ['audio/*', 'application/octet-stream'], limit: '25mb' }), (req, res) => {
+  const fsSync = require('fs');
+  const pathMod = require('path');
+  const crypto = require('crypto');
+  const dir = pathMod.join(__dirname, 'uploads', 'audio');
+  fsSync.mkdirSync(dir, { recursive: true });
+  const rawName = String(req.headers['x-file-name'] || 'holiday-track.mp3');
+  const extMatch = rawName.toLowerCase().match(/\.(mp3|wav|ogg|m4a|aac|webm)$/);
+  const ext = extMatch ? extMatch[0] : '.mp3';
+  const fileName = crypto.randomBytes(8).toString('hex') + ext;
+  const fullPath = pathMod.join(dir, fileName);
+  fsSync.writeFileSync(fullPath, req.body || Buffer.alloc(0));
+  const audioUrl = '/uploads/audio/' + fileName;
+  const store = require('./src/storage/localStore');
+  if (store && typeof store.updateProfile === 'function') {
+    store.updateProfile({ songUrl: audioUrl, songTitle: rawName.replace(/\.[^.]+$/, '') });
+  } else if (store && store.profile) {
+    store.profile.songUrl = audioUrl;
+    store.profile.songTitle = rawName.replace(/\.[^.]+$/, '');
+  }
+  return res.json({ ok: true, audioUrl, title: rawName.replace(/\.[^.]+$/, '') });
+});
+
 app.listen(PORT, () => { // callback V
     console.log("Social Media Sync IN SYNC!", PORT); // CALL BACK Console.log
 });
