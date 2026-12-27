@@ -230,13 +230,13 @@
 }
 
 
-/* External Christmas Classics frame & backdrop */
+
+/* External NYC cityscape cover backdrop */
 html, body {
   min-height: 100%;
   background:
-    radial-gradient(circle at 12% 8%, rgba(185, 28, 28, 0.22), transparent 36%),
-    radial-gradient(circle at 88% 14%, rgba(21, 128, 61, 0.22), transparent 38%),
-    linear-gradient(160deg, #0b1726 0%, #132538 55%, #1b1424 100%);
+    linear-gradient(180deg, rgba(7, 16, 31, 0.58) 0%, rgba(11, 23, 38, 0.78) 100%),
+    url('/images/nyc-cover.svg') center / cover fixed no-repeat;
 }
 
 .ss-external-frame {
@@ -247,8 +247,9 @@ html, body {
   border: 3px solid #ca8a04;
   box-shadow:
     0 0 0 4px rgba(185, 28, 28, 0.45),
-    0 18px 42px rgba(0, 0, 0, 0.45);
-  background: rgba(15, 23, 42, 0.72);
+    0 20px 48px rgba(0, 0, 0, 0.55);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(6px);
 }
 
 .ss-topbar,
