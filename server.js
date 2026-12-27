@@ -1,3 +1,6 @@
+process.on("unhandledRejection", (err) => {
+  console.error("[unhandledRejection]", err?.code || err?.message || err);
+});
 
 // Import required modules
 const dotenv = require("dotenv").config(); // Fruits
@@ -42,7 +45,6 @@ const PORT = process.env.PORT || 9000; // PORT defined as 9000; Fruits
 const methodOverride = require('method-override'); // Fruits
 const morgan = require('morgan'); // Fruits
 const session = require('express-session');
-app.use(express.json());
 // app.use(bodyParser.json());
 
 // const db = require('./models');
@@ -52,8 +54,12 @@ app.use(express.json());
 // const isAuthenticatedController = require('./src/controllers/isAuthenticatedController');
 // const loginController = require('./src/controllers/loginController');
 // const profileController = require('./src/controllers/profile');
-// const sessionController = require('./src/controllers/sessionController');
-// const userController = require('./src/controllers/userController');
+const sessionController = require('./src/controllers/sessionController');
+const userController = require('./src/controllers/userController');
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use('/users', userController);
+app.use('/sessions', sessionController);
 
 // app.use('/profile', profile');
 // app.use('/sessions', sessionsController'); 
@@ -133,13 +139,15 @@ const { TopologyDescription } = require("mongodb");
 
 // MONGOOSE CONNETION 
 // // ---------------------------------------------------------------------------------------
-mongoose.connect(process.env.MONGODB_URI)
+if (process.env.DB_MODE !== 'memory' && process.env.MONGODB_URI && !process.env.MONGODB_URI.includes('<actual-host>')) {
+  mongoose.connect(process.env.MONGODB_URI)
 .then(() => {
     console.log("Connected to database");
 })
 .catch((err) => {
     console.error("Connection failed!", err);
 });
+}
 
 
 // //--------------------------------------------------------------------------------------
@@ -282,8 +290,6 @@ app.post('/api/PInfo', async (req, res) => {
 // Middleware
 app.use(morgan('tiny')); // Logging // Fruits
 app.use(express.static('public')); // Serve static files // Fruits
-app.use(express.json()); // Parse JSON requests  // Fruits
-app.use(express.urlencoded({ extended: true })); // Parse URL-encoded data // Fruit
 app.use(methodOverride('_method')); // Method override // Fruits
 // app.use(connectLiveReload()); 
 

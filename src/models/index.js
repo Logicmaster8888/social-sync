@@ -3,7 +3,9 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 
 // Connect to MongoDB Atlas
-mongoose.connect(process.env.MONGODB_URI);
+if (process.env.DB_MODE !== 'memory' && process.env.MONGODB_URI && !process.env.MONGODB_URI.includes('<actual-host>')) {
+  mongoose.connect(process.env.MONGODB_URI)
+}
 const db = mongoose.connection
 
 db.on('connected', function () {

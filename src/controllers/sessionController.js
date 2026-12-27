@@ -1,55 +1,40 @@
-const bcrypt = require('bcrypt');
-const router = require('express').Router()
-const db = require('../models');
+const router = require('express').Router();
+const bcrypt = require('bcryptjs');
+const localStore = require('../storage/localStore');
 
 router.get('/new', (req, res) => {
-    res.render('sessions/new.ejs',{
-        currentUser: req.session.currentUser
-    })
-})
+  res.render('sessions/new.ejs', { currentUser: req.session?.currentUser || null, error: null });
+});
 
-// router.post('/', async (req, res) => {
-//     // 1) Find the user trying to log in (so that we can compare passwords)
+router.post('/', async (req, res) => {
+  try {
+    const identifier = (req.body.username || req.body.email || '').trim().toLowerCase();
+    const password = req.body.password || '';
+    const foundUser = localStore.getUsers().find(
+      (u) => (u.username && u.username.toLowerCase() === identifier) || (u.email && u.email.toLowerCase() === identifier)
+    );
+    if (!foundUser || !foundUser.passwordHash) return res.status(401).send('User not found');
+    if (!(await bcrypt.compare(password, foundUser.passwordHash))) return res.status(401).send('Password does not match');
 
-// const foundUser = await db.User.findOne({ username: req.body.username });
+    if (req.session) {
+      req.session.currentUser = { id: foundUser.id, username: foundUser.username, email: foundUser.email };
+    }
+    return res.redirect('/');
+  } catch (err) {
+    console.error('[sessionController POST /]', err);
+    return res.status(500).send('Login failed');
+  }
+});
 
-//     // 2) after we find the user compare passwords
-
-//     if (!foundUser){
-//         return res.send('User not found')
-//     } else if (await bcrypt.compareSync(req.body.password, foundUser.password)){
-//         // 3) If the passwords match, create a new session
-//         req.session.currentUser = foundUser // currentUser will exist on the req.sesion
-        
-//         res.redirect('/index')
-//         // 2a) if the passwords match, create a new session
-//         // 2b) if the passwords don't match, send an error message
-//     } else{
-//         res.send('Password does not match')
-// }
-// })
-
-// // Log out aka destroy the session
-// router.delete('/', (req, res) => {
-//     req.session.destroy(() => {
-//         res.redirect('/index')
-//     })
-// })
-module.exports = router
-
-// CITATION 
-/***************************************************************************************
-*    Title: SEIR-Pixel-Pandas/Fruits Line 1-38
-*    Author: Billie Heidelberg, Justin White, Andrew Deitrick
-*    Date: 3-16/ 3-18/24
-*    Code version: Latest 3/18
-*    Availability: https://git.generalassemb.ly/SEIR-Pixel-Pandas/fruits
-*
-***************************************************************************************/
-// UPDATES BLOG
-const updateBlog = (req, res) => {
-    const blog = allBlogs.find(blog => req.params.index === blog.id);
-    const changes = req.body;
-    
+function destroySession(req, res) {
+  if (!req.session) return res.redirect('/');
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    res.redirect('/');
+  });
 }
 
+router.delete('/', destroySession);
+router.post('/logout', destroySession);
+
+module.exports = router;

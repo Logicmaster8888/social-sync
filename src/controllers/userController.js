@@ -1,33 +1,38 @@
-const router = require('express').Router()
-const db = require('../models')
-const bcrypt = require('bcrypt');
+const router = require('express').Router();
+const fs = require('fs');
+const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const localStore = require('../storage/localStore');
 
-// 1) New User form
 router.get('/new', (req, res) => {
-    res.render('user/newUser', { currentUser: req.session.currentUser });
-}); 
+  const viewName = fs.existsSync('views/users/newUser.ejs') ? 'users/newUser' : 'user/newUser';
+  res.render(viewName, { currentUser: req.session?.currentUser || null, error: null });
+});
 
+router.post('/', async (req, res) => {
+  try {
+    const username = (req.body.username || '').trim();
+    const email = (req.body.email || '').trim().toLowerCase();
+    const password = req.body.password || '';
+    if (!username || !password) return res.status(400).send('Username and password are required');
 
-// // 2) Post route to create user
-// router.post('/', async (req, res) => {
-//     // 1) hash the password 
-//     console.log(req.body)
-//     req.body.password = bcrypt.hashSync(req.body.password, bcrypt.genSaltSync(10))
-//    // 2) create the User
+    const users = localStore.getUsers();
+    const exists = users.some(
+      (u) => u.username.toLowerCase() === username.toLowerCase() || (email && u.email && u.email.toLowerCase() === email)
+    );
+    if (exists) return res.status(409).send('User already exists');
 
-//     const newUser = await db.User.create(req.body) // req.body has form data to create new user
-//     console.log(newUser)
-//     res.redirect('/')
-//     });
+    const passwordHash = await bcrypt.hash(password, 10);
+    const newUser = { id: crypto.randomUUID(), username, email, passwordHash, createdAt: new Date().toISOString() };
+    users.push(newUser);
+    localStore.saveUsers(users);
 
-//     module.exports = router;
+    if (req.session) req.session.currentUser = { id: newUser.id, username, email };
+    return res.redirect('/');
+  } catch (err) {
+    console.error('[userController POST /]', err);
+    return res.status(500).send('Failed to create user');
+  }
+});
 
-    // CITATION 
-/***************************************************************************************
-*    Title: SEIR-Pixel-Pandas/Fruits
-*    Author: Billie Heidelberg, Justin White Andrew Dietrick
-*    Date: 3-16/ 3-18/24
-*    Code version: Latest 3/18
-*    Availability: https://git.generalassemb.ly/SEIR-Pixel-Pandas/fruits
-*
-***************************************************************************************/
+module.exports = router;
