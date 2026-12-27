@@ -17,7 +17,19 @@ function saveState(state) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(state, null, 2), 'utf8');
 }
 
+const DEFAULT_TOP8 = Array.from({ length: 8 }, (_, idx) => ({
+  slot: idx + 1,
+  name: 'Friend ' + (idx + 1),
+  avatar: '/images/top8/member-' + (idx + 1) + '.svg'
+}));
+
 module.exports = {
+  defaultFame: { fameScore: 1280, badge: 'Rising Wall Legend', profileViews: 4210, endorsements: 94 },
+  defaultAlbum: [
+    { id: 'album-1', caption: 'Holiday Grid #1', url: '/images/top8/member-1.svg' },
+    { id: 'album-2', caption: 'Holiday Grid #2', url: '/images/top8/member-4.svg' }
+  ],
+  defaultTop8: DEFAULT_TOP8,
   getUsers() {
     return loadState().users;
   },

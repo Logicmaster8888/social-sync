@@ -117,10 +117,20 @@
         <section class="ss-card">
           <h2>Top 8</h2>
           <div class="ss-top8">
-            <% const top8List = (profile && Array.isArray(profile.top8) && profile.top8.length) ? profile.top8 : Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, name: `Member ${i + 1}`, avatar: '/images/default-avatar.png' })); %>
-            <% top8List.forEach(function(slot) { %>
+            <% const top8List = (profile && Array.isArray(profile.top8) && profile.top8.length)
+                ? profile.top8.map((slot, idx) => ({
+                    slot: slot.slot || (idx + 1),
+                    name: slot.name || ('Friend ' + (idx + 1)),
+                    avatar: slot.avatar || ('/images/top8/member-' + ((idx % 8) + 1) + '.svg')
+                  }))
+                : Array.from({ length: 8 }, (_, i) => ({
+                    slot: i + 1,
+                    name: 'Friend ' + (i + 1),
+                    avatar: '/images/top8/member-' + (i + 1) + '.svg'
+                  })); %>
+            <% top8List.forEach(function(slot, idx) { const fallbackImg = '/images/top8/member-' + ((idx % 8) + 1) + '.svg'; %>
               <div class="ss-top8-tile">
-                <img src="<%= slot.avatar || '/images/default-avatar.png' %>" alt="<%= slot.name %>" onerror="this.style.visibility='hidden'">
+                <img src="<%= slot.avatar || fallbackImg %>" alt="<%= slot.name %>" onerror="this.onerror=null;this.src='<%= fallbackImg %>';">
                 <span><%= slot.name %></span>
               </div>
             <% }); %>
@@ -189,6 +199,72 @@
             <button type="submit">Save Profile</button>
           </form>
         </details>
+        <section class="ss-card" style="margin-top:16px;">
+          <h2>Photo Album</h2>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <input id="ss-album-caption" type="text" placeholder="Photo caption..." style="flex:1;min-width:160px;padding:6px 10px;">
+            <input id="ss-album-file" type="file" accept="image/*,.png,.jpg,.jpeg,.webp,.gif">
+            <button id="ss-album-upload-btn" type="button" class="ss-btn">Add Photo</button>
+          </div>
+          <% const albumList = (profile && Array.isArray(profile.photoAlbum) && profile.photoAlbum.length)
+                ? profile.photoAlbum
+                : [
+                    { caption: 'Holiday Grid #1', url: '/images/top8/member-1.svg' },
+                    { caption: 'Holiday Grid #2', url: '/images/top8/member-4.svg' }
+                  ]; %>
+          <div id="ss-album-grid" class="ss-top8">
+            <% albumList.forEach(function(photo) { %>
+              <figure class="ss-top8-tile" style="margin:0;">
+                <img src="<%= photo.url %>" alt="<%= photo.caption || 'Album photo' %>" onerror="this.onerror=null;this.src='/images/top8/member-2.svg';">
+                <figcaption><%= photo.caption || 'Photo' %></figcaption>
+              </figure>
+            <% }); %>
+          </div>
+          <script>
+            (() => {
+              const btn = document.getElementById('ss-album-upload-btn');
+              const fileInput = document.getElementById('ss-album-file');
+              const capInput = document.getElementById('ss-album-caption');
+              const grid = document.getElementById('ss-album-grid');
+              if (!btn || !fileInput || !grid) return;
+              btn.addEventListener('click', async () => {
+                const file = fileInput.files && fileInput.files[0];
+                if (!file) return;
+                btn.disabled = true;
+                btn.textContent = 'Uploading...';
+                try {
+                  const res = await fetch('/uploads/album', {
+                    method: 'POST',
+                    headers: {
+                      'Content-Type': file.type || 'application/octet-stream',
+                      'X-File-Name': encodeURIComponent(file.name),
+                      'X-Caption': encodeURIComponent((capInput && capInput.value.trim()) || file.name)
+                    },
+                    body: file
+                  });
+                  const data = await res.json();
+                  if (data && data.ok && data.photo) {
+                    const fig = document.createElement('figure');
+                    fig.className = 'ss-top8-tile';
+                    fig.style.margin = '0';
+                    const img = document.createElement('img');
+                    img.src = data.photo.url;
+                    img.alt = data.photo.caption || 'Album photo';
+                    const cap = document.createElement('figcaption');
+                    cap.textContent = data.photo.caption || 'Photo';
+                    fig.append(img, cap);
+                    grid.prepend(fig);
+                    fileInput.value = '';
+                    if (capInput) capInput.value = '';
+                  }
+                } finally {
+                  btn.disabled = false;
+                  btn.textContent = 'Add Photo';
+                }
+              });
+            })();
+          </script>
+        </section>
       </section>
     </main>
   </div>

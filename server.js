@@ -350,6 +350,32 @@ app.post('/uploads/audio', express.raw({ type: ['audio/*', 'application/octet-st
   return res.json({ ok: true, audioUrl, title: rawName.replace(/\.[^.]+$/, '') });
 });
 
+
+app.use('/uploads', express.static(require('path').join(__dirname, 'uploads')));
+app.post('/uploads/album', express.raw({ type: ['image/*', 'application/octet-stream'], limit: '15mb' }), (req, res) => {
+  const fsSync = require('fs');
+  const pathMod = require('path');
+  const crypto = require('crypto');
+  const dir = pathMod.join(__dirname, 'uploads', 'albums');
+  fsSync.mkdirSync(dir, { recursive: true });
+  const rawName = String(req.headers['x-file-name'] || 'photo.png');
+  const extMatch = rawName.toLowerCase().match(/\.(png|jpe?g|gif|webp|svg)$/);
+  const ext = extMatch ? extMatch[0] : '.png';
+  const fileName = crypto.randomBytes(8).toString('hex') + ext;
+  fsSync.writeFileSync(pathMod.join(dir, fileName), req.body || Buffer.alloc(0));
+  const photoUrl = '/uploads/albums/' + fileName;
+  const caption = decodeURIComponent(String(req.headers['x-caption'] || rawName.replace(/\.[^.]+$/, '')));
+  const store = require('./src/storage/localStore');
+  const item = { id: crypto.randomBytes(4).toString('hex'), caption, url: photoUrl };
+  if (store && typeof store.addAlbumPhoto === 'function') {
+    store.addAlbumPhoto(item);
+  } else if (store && store.profile) {
+    store.profile.photoAlbum = Array.isArray(store.profile.photoAlbum) ? store.profile.photoAlbum : [];
+    store.profile.photoAlbum.unshift(item);
+  }
+  return res.json({ ok: true, photo: item });
+});
+
 app.listen(PORT, () => { // callback V
     console.log("Social Media Sync IN SYNC!", PORT); // CALL BACK Console.log
 });
