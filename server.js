@@ -13,13 +13,13 @@ const multer = require('multer');
 // Models
 // -------------------------------------------------------------------------------
 const mongoose = require('mongoose');
-const BasicInfo = require('./models/BasicInfo');
-const BlogPost = require('./models/BlogPost');
-const AccountInfo = require('./models/AccountInfo.js')
-const ContactInfo = require('./models/ContactInfo');
-const EducationInfo = require('./models/EducationInfo');
-const Status = require('./models/Status');
-const PInfo = require('./models/PInfo.js');
+const BasicInfo = require('./src/models/BasicInfo');
+const BlogPost = require('./src/models/BlogPost');
+const AccountInfo = require('./src/models/AccountInfo.js')
+const ContactInfo = require('./src/models/ContactInfo');
+const EducationInfo = require('./src/models/EducationInfo');
+const Status = require('./sr./src/models/status');
+const PInfo = require('./src/models/PInfo.js');
 
 
 
@@ -48,12 +48,12 @@ app.use(express.json());
 // const db = require('./models');
 // --------------------------------------------------------------
 // Import controllers // GOOD
-// const blogController = require('./controllers/blog1');
-// const isAuthenticatedController = require('./controllers/isAuthenticatedController');
-// const loginController = require('./controllers/loginController');
-// const profileController = require('./controllers/profile');
-// const sessionController = require('./controllers/sessionController');
-// const userController = require('./controllers/userController');
+// const blogController = require('./src/controllers/blog1');
+// const isAuthenticatedController = require('./src/controllers/isAuthenticatedController');
+// const loginController = require('./src/controllers/loginController');
+// const profileController = require('./src/controllers/profile');
+// const sessionController = require('./src/controllers/sessionController');
+// const userController = require('./src/controllers/userController');
 
 // app.use('/profile', profile');
 // app.use('/sessions', sessionsController'); 
@@ -108,11 +108,11 @@ app.post('/save-post', (req, res) => {
 
 // -------------------------------------------------------------
 // Import models // GOOD 
-// const Blog = require('./models/blogPosts');
-const index = require('./models/index');
-const login = require('./models/login');
-const profile = require('./models/PInfo.js');
-const user = require('./models/user');
+// const Blog = require('./src/models/blogPosts');
+const index = require('./src/models/index');
+const login = require('./src/models/login');
+const profile = require('./src/models/PInfo.js');
+const user = require('./src/models/user');
 const { TopologyDescription } = require("mongodb");
 // const mongoose = require('mongoose'); // DATABASE TO MONGODB CONNECTION 
 // Initialize Express app
@@ -274,7 +274,7 @@ app.post('/api/PInfo', async (req, res) => {
 //     next(); 
 // }); // Learn how to store with this !
 
-// const fruitsCtrl = require('./controllers/blog')
+// const fruitsCtrl = require('./src/controllers/blog')
 
 
 // app.use('/fruits', fruitsCtrl)
