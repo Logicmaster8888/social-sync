@@ -15,8 +15,15 @@
       <div class="ss-brand">SocialSync</div>
       <nav class="ss-nav">
         <a href="/profile" aria-current="page">Wall</a>
-</nav>
+        <a href="/edit-profile">Edit Profile</a>
+      </nav>
     </header>
+
+    <% if (typeof saved !== 'undefined' && saved) { %>
+      <div class="ss-status-bar" role="status">
+        <strong>Saved:</strong> Profile changes are live across your wall.
+      </div>
+    <% } %>
 
     <section class="ss-status-bar">
       <div><strong>Mood:</strong> <%= (profile && profile.mood) || 'online' %></div>

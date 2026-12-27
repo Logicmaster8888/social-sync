@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Profile — SocialSync</title>
+  <link rel="stylesheet" href="/css/socialsync.css">
+  <% if (scopedCss) { %>
+  <style id="socialsync-custom-css"><%- scopedCss %></style>
+  <% } %>
+</head>
+<body>
+  <div id="socialsync-canvas" class="ss-shell">
+    <header class="ss-topbar">
+      <div class="ss-brand">SocialSync</div>
+      <nav class="ss-nav">
+        <a href="/profile">Wall</a>
+        <a href="/edit-profile" aria-current="page">Edit Profile</a>
+      </nav>
+    </header>
+
+    <% if (typeof saved !== 'undefined' && saved) { %>
+      <div class="ss-status-bar" role="status">
+        <strong>Saved:</strong> Updated fields are now active across your profile wall.
+      </div>
+    <% } %>
+
+    <main class="ss-grid">
+      <aside class="ss-col-left">
+        <section class="ss-card">
+          <h1>Edit Profile</h1>
+          <p class="ss-tagline">Changes save to local storage and update your wall immediately.</p>
+          <a href="/profile">Back to Wall →</a>
+        </section>
+      </aside>
+
+      <section class="ss-col-right">
+        <form action="/editProfile/updateProfile" method="POST" class="ss-card ss-form">
+          <input type="hidden" name="returnTo" value="/edit-profile?saved=1">
+
+          <h2>Identity &amp; Status</h2>
+          <label for="displayName">Display Name</label>
+          <input id="displayName" name="displayName" type="text" value="<%= (profile && profile.displayName) || '' %>">
+
+          <label for="tagline">Tagline / Status</label>
+          <input id="tagline" name="tagline" type="text" value="<%= (profile && profile.tagline) || '' %>">
+
+          <label for="mood">Mood</label>
+          <input id="mood" name="mood" type="text" value="<%= (profile && profile.mood) || '' %>">
+
+          <label for="songTitle">Now Playing Title</label>
+          <input id="songTitle" name="songTitle" type="text" value="<%= (profile && profile.songTitle) || '' %>">
+
+          <label for="songUrl">Now Playing URL</label>
+          <input id="songUrl" name="songUrl" type="url" value="<%= (profile && profile.songUrl) || '' %>">
+
+          <h2>Bio &amp; Blurbs</h2>
+          <label for="bio">About Me</label>
+          <textarea id="bio" name="bio" rows="3"><%= (profile && profile.bio) || '' %></textarea>
+
+          <label for="meetBio">Blurbs</label>
+          <textarea id="meetBio" name="meetBio" rows="2"><%= (profile && profile.meetBio) || '' %></textarea>
+
+          <h2>Interests</h2>
+          <% const interests = (profile && profile.interests) || {}; %>
+          <label for="interest_general">General</label>
+          <input id="interest_general" name="interest_general" type="text" value="<%= interests.general || '' %>">
+
+          <label for="interest_music">Music</label>
+          <input id="interest_music" name="interest_music" type="text" value="<%= interests.music || '' %>">
+
+          <label for="interest_movies">Movies</label>
+          <input id="interest_movies" name="interest_movies" type="text" value="<%= interests.movies || '' %>">
+
+          <label for="interest_books">Books</label>
+          <input id="interest_books" name="interest_books" type="text" value="<%= interests.books || '' %>">
+
+          <label for="interest_heroes">Heroes</label>
+          <input id="interest_heroes" name="interest_heroes" type="text" value="<%= interests.heroes || '' %>">
+
+          <h2>Top 8</h2>
+          <% const top8List = (profile && Array.isArray(profile.top8) && profile.top8.length) ? profile.top8 : Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, name: `Member ${i + 1}`, avatar: '/images/default-avatar.png' })); %>
+          <% for (let i = 0; i < 8; i++) { const slot = top8List[i] || {}; %>
+            <div class="ss-status-bar">
+              <div>
+                <label for="top8_name_<%= i %>">Top 8 #<%= i + 1 %> Name</label>
+                <input id="top8_name_<%= i %>" name="top8_name_<%= i %>" type="text" value="<%= slot.name || '' %>">
+              </div>
+              <div>
+                <label for="top8_avatar_<%= i %>">Avatar URL</label>
+                <input id="top8_avatar_<%= i %>" name="top8_avatar_<%= i %>" type="text" value="<%= slot.avatar || '' %>">
+              </div>
+            </div>
+          <% } %>
+
+          <h2>Scoped CSS</h2>
+          <label for="customCss">CSS (applies inside #socialsync-canvas)</label>
+          <textarea id="customCss" name="customCss" rows="5"><%= (profile && profile.customCss) || '' %></textarea>
+
+          <label>
+            <input type="checkbox" name="resetClassicTheme" value="1">
+            Reset custom CSS
+          </label>
+
+          <button type="submit">Save &amp; Apply Across Site</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -11,7 +11,7 @@ function createProfileRouter(existingApp) {
     if (req.xhr || req.headers.accept?.includes('application/json')) {
       return res.json({ ok: true, status });
     }
-    return res.redirect('/profile');
+    return res.redirect((req.body && typeof req.body.returnTo === 'string' && req.body.returnTo.startsWith('/')) ? req.body.returnTo : '/profile');
   });
 
   router.post('/editProfile/updateProfile', (req, res) => {
@@ -41,7 +41,7 @@ function createProfileRouter(existingApp) {
       top8,
       customCss: resetTheme ? '' : sanitizeScopedCss(b.customCss || ''),
     });
-    return res.redirect('/profile');
+    return res.redirect((req.body && typeof req.body.returnTo === 'string' && req.body.returnTo.startsWith('/')) ? req.body.returnTo : '/profile');
   });
 
   router.get('/profile', (req, res) => {
@@ -59,7 +59,7 @@ function createProfileRouter(existingApp) {
   router.post('/comments', (req, res) => {
     const b = req.body || {};
     const body = sanitizeText(b.body || '', 800);
-    if (!body) return res.redirect('/profile');
+    if (!body) return res.redirect((req.body && typeof req.body.returnTo === 'string' && req.body.returnTo.startsWith('/')) ? req.body.returnTo : '/profile');
     const author = sanitizeText(
       b.author || (req.session && req.session.user && req.session.user.username) || 'Guest',
       80
@@ -70,13 +70,20 @@ function createProfileRouter(existingApp) {
       body,
       createdAt: new Date().toISOString(),
     });
-    return res.redirect('/profile');
+    return res.redirect((req.body && typeof req.body.returnTo === 'string' && req.body.returnTo.startsWith('/')) ? req.body.returnTo : '/profile');
   });
 
   return router;
 }
 
 function registerSocialSyncProfileRoutes(app) {
+  app.get('/edit-profile', (req, res) => {
+    const store = require('../storage/localStore');
+    const userId = (req.session && req.session.userId) || null;
+    const profile = store.getProfile ? store.getProfile(userId) : (store.profile || {});
+    const scopedCss = typeof sanitizeScopedCss === 'function' ? sanitizeScopedCss(profile.customCss) : '';
+    return res.render('edit-profile', { profile, scopedCss, activeUser: req.user || null, saved: req.query.saved === '1' });
+  });
   return createProfileRouter(app);
 }
 
