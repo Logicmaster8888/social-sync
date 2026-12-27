@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: socialsync-profile
+  namespace: default
+  labels:
+    app: socialsync-profile
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: socialsync-profile
+  template:
+    metadata:
+      labels:
+        app: socialsync-profile
+    spec:
+      containers:
+        - name: app
+          image: k3d-project2-registry.localhost:5111/project2:v5
+          ports:
+            - containerPort: 9000
+          env:
+            - name: PORT
+              value: "9000"
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: socialsync-secrets
+                  key: MONGODB_URI
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 9000
+            initialDelaySeconds: 5
+            periodSeconds: 10
