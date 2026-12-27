@@ -119,7 +119,7 @@ const { TopologyDescription } = require("mongodb");
 
 // // ---------------------------------------------------------------------------------------
 // CONNECT to MONGODB using the DB_URL
-// mongoose.connect('mongodb+srv://logicmast.mohcynn.mongodb.net/Node_crud', {});// Assign the DB_URL
+// mongoose.connect('mongodb+srv://logicmast.mohcynn.mongodb.net/social_sync', {});// Assign the DB_URL
 // const DB_URL = process.env.DB_URL;
 //  // keeps my URL Hidden er8888:7CzpIKnuduOn7lnH@cluster0
 
