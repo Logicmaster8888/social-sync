@@ -30,9 +30,20 @@ spec:
                 secretKeyRef:
                   name: socialsync-secrets
                   key: MONGODB_URI
+          volumeMounts:
+            - name: socialsync-data
+              mountPath: /app/.data
+              subPath: data
+            - name: socialsync-data
+              mountPath: /app/uploads
+              subPath: uploads
           readinessProbe:
             httpGet:
               path: /healthz
               port: 9000
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: socialsync-data
+          persistentVolumeClaim:
+            claimName: socialsync-data
