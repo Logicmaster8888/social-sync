@@ -16,6 +16,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 1m
+  timeout: 2m
   path: ./k8s/socialsync
   prune: true
   sourceRef:
