@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const blogs = require('../models/blogSeed'); // CONTROLLER
-const blogController = require('../controllers/blogController');
+const blogs = require('../src/models/blogSeed'); // CONTROLLER
+const blogController = require('../src/controllers/blogController');
 // router.get('', (req, res) => { // changed for app to Router
 //     res.send("Hello World");
 // });
@@ -55,7 +55,7 @@ updateBlog,
 createBlog,
 editBlog,
 showBlog,
- } = require ("../controllers/blogController");
+ } = require ("../src/controllers/blogController");
 
 module.exports = router;
 

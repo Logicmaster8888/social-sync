@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const ProfileController = require('../controllers/profileController');
+const ProfileController = require('../src/controllers/profileController');
 
 // Update account information
 router.post('profile/updateAccountInfo', ProfileController.updateAccountInfo);
