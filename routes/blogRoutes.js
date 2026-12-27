@@ -33,11 +33,6 @@ router.get('/editBlogs', (req, res) =>{
 router.get('/blogs', (req, res) => {
     res.render('blogs', { blogs: blogs });
 });
-
-router.get('/blogs', (req, res) => {
-        res.render('blogs', { blogs: blogs });
-    });
-
 router.get('/login', (req, res) =>{
     res.render('login');
 })

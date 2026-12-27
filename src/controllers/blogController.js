@@ -1,7 +1,7 @@
 /* Require modules */
 const express = require("express");
 const router = express.Router();
-const blogPost = require("../src/models/blogSeed");
+const blogPost = require("../models/blogSeed");
 
 // // INDEX - see all blog posts
 router.get("/blogposts", (req, res) => {

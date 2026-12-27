@@ -14,17 +14,17 @@ router.get('/blogPost/:id', (req, res) => { // changed for app to Router
 // });
 
 // EDIT BLOG POSTS // Function is going to be inside of the page
-router.get('blog/editPosts', (req, res) => { // changed for app to Router
+router.get('/blog/editPosts', (req, res) => { // changed for app to Router
     res.render("editPosts");
 });
 
 // NEW POST
-router.get('blog/newPost', (req, res) => { // changed for app to Router
+router.get('/blog/newPost', (req, res) => { // changed for app to Router
     res.render("newPost");
 });
 
 // PROFILE
-router.get('blog/profile', (req, res) => { // changed for app to Router
+router.get('/blog/profile', (req, res) => { // changed for app to Router
     res.render("profile");
 });
 
@@ -39,7 +39,7 @@ router.get('/editProfile', (req, res) => { // changed for app to Router
 // });
 
 // EDIT LOGIN / LOGOUT  // Function is going to be inside of the page
-router.get('blog/login', (req, res) => { // changed for app to Router
+router.get('/blog/login', (req, res) => { // changed for app to Router
     res.render("login");
 });
 

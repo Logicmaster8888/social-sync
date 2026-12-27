@@ -3,16 +3,16 @@ const router = express.Router();
 const ProfileController = require('../src/controllers/profileController');
 
 // Update account information
-router.post('profile/updateAccountInfo', ProfileController.updateAccountInfo);
+router.post('/profile/updateAccountInfo', ProfileController.updateAccountInfo);
 
 // Update basic information
-router.post('profile/updateBasicInfo', ProfileController.updateBasicInfo);
+router.post('/profile/updateBasicInfo', ProfileController.updateBasicInfo);
 
 // Update contact information
-router.post('profile/updateContactInfo', ProfileController.updateContactInfo);
+router.post('/profile/updateContactInfo', ProfileController.updateContactInfo);
 
 // Update education information
-router.post('profile/updateEducationInfo', ProfileController.updateEducationInfo);
+router.post('/profile/updateEducationInfo', ProfileController.updateEducationInfo);
 
 module.exports = router;
 
