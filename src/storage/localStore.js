@@ -58,11 +58,11 @@ function defaultProfile() {
     tagline: 'Local-first profile & retro wall.',
     mood: 'online',
     customUrl: '/profile',
-    songTitle: 'Track 01 - Local Loop',
+    songTitle: 'Deck the Halls (Synth Bells)',
     songUrl: '',
     bio: 'Welcome to SocialSync.',
     meetBio: 'Builders, operators, and collaborators.',
-    interests: { general: '', music: '', movies: '', books: '', heroes: '' },
+    interests: { general: '', music: 'Christmas Classics, Holiday Synth', movies: '', books: '', heroes: '' },
     top8: Array.from({ length: 8 }, (_, i) => ({
       slot: i + 1,
       name: 'Member ' + (i + 1),
