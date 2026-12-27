@@ -6,7 +6,8 @@ process.on("unhandledRejection", (err) => {
 const dotenv = require("dotenv").config(); // Fruits
 const path = require('path'); // Fruits
 const express = require('express'); // Fruits
-const app = express(); // Express APP Good to Go!
+const app = express();
+app.get('/healthz', (req, res) => res.status(200).send('ok')); // Express APP Good to Go!
 // const bodyParser = require('body-parser');
 
 const multer = require('multer');
