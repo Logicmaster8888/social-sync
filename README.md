@@ -208,7 +208,7 @@ Deliverables:
 ## Installllation & StartUp Instructions
 Clone the Repository
 ```bash
-it clone [<repository-url>](https://github.com/Logicmaster8888/project2.git)
+it clone [<repository-url>](https://github.com/Logicmaster8888/social-sync.git)
 ```
 
 ## Set Up Environment Variables:
