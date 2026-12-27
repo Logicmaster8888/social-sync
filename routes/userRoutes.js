@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const UserController = require('../controllers/userController');
+const UserController = require('../src/controllers/userController');
 
 // Register a new user
 router.post('/register', UserController.registerUser);
