@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= (profile && profile.displayName) || 'SocialSync Member' %> — SocialSync</title>
-  <link rel="stylesheet" href="/css/styles.css">
   <link rel="stylesheet" href="/css/socialsync.css">
   <% if (scopedCss) { %>
   <style id="socialsync-custom-css"><%- scopedCss %></style>
@@ -15,8 +14,7 @@
     <header class="ss-topbar">
       <div class="ss-brand">SocialSync</div>
       <nav class="ss-nav">
-        <a href="/">Home</a>
-        <a href="/profile" aria-current="page">Profile</a>
+        <a href="/profile" aria-current="page">Wall</a>
         <a href="/blog/profile">Legacy Account</a>
       </nav>
     </header>
@@ -37,8 +35,10 @@
       <aside class="ss-col-left">
         <section class="ss-card">
           <h1><%= (profile && profile.displayName) || 'SocialSync Member' %></h1>
-          <p class="ss-tagline"><%= (profile && profile.tagline) || '' %></p>
-          <p><%= (profile && profile.bio) || '' %></p>
+          <% if (profile && profile.tagline) { %>
+            <p class="ss-tagline"><%= profile.tagline %></p>
+          <% } %>
+          <p><%= (profile && profile.bio) || 'Local-first profile wall.' %></p>
         </section>
 
         <section class="ss-card">
@@ -56,15 +56,16 @@
       <section class="ss-col-right">
         <section class="ss-card">
           <h2>Blurbs</h2>
-          <p><%= (profile && profile.meetBio) || '' %></p>
+          <p><%= (profile && profile.meetBio) || 'Drop a note on the wall below.' %></p>
         </section>
 
         <section class="ss-card">
           <h2>Top 8</h2>
           <div class="ss-top8">
-            <% ((profile && profile.top8) || []).forEach(function(slot) { %>
+            <% const top8List = (profile && Array.isArray(profile.top8) && profile.top8.length) ? profile.top8 : Array.from({ length: 8 }, (_, i) => ({ slot: i + 1, name: `Member ${i + 1}`, avatar: '/images/default-avatar.png' })); %>
+            <% top8List.forEach(function(slot) { %>
               <div class="ss-top8-tile">
-                <img src="<%= slot.avatar || '/images/default-avatar.png' %>" alt="<%= slot.name %>">
+                <img src="<%= slot.avatar || '/images/default-avatar.png' %>" alt="<%= slot.name %>" onerror="this.style.visibility='hidden'">
                 <span><%= slot.name %></span>
               </div>
             <% }); %>
@@ -72,31 +73,35 @@
         </section>
 
         <section class="ss-card">
-          <h2>Wall &amp; Comments</h2>
+          <h2>Wall &amp; Comments (<%= (comments && comments.length) || 0 %>)</h2>
           <form action="/comments" method="POST" class="ss-form">
             <label for="comment-author">Author</label>
             <input id="comment-author" name="author" type="text" value="<%= (activeUser && activeUser.username) || '' %>" placeholder="Guest">
             <label for="comment-body">Comment</label>
-            <textarea id="comment-body" name="body" rows="3" required></textarea>
+            <textarea id="comment-body" name="body" rows="3" placeholder="Leave a note on the wall..." required></textarea>
             <button type="submit">Post Comment</button>
           </form>
 
-          <ul class="ss-comments">
-            <% (comments || []).forEach(function(c) { %>
-              <li class="ss-comment">
-                <div class="ss-comment-meta">
-                  <strong><%= c.author || 'Guest' %></strong>
-                  <span><%= c.createdAt || '' %></span>
-                </div>
-                <p><%= c.body %></p>
-              </li>
-            <% }); %>
-          </ul>
+          <% if (comments && comments.length) { %>
+            <ul class="ss-comments">
+              <% comments.forEach(function(c) { %>
+                <li class="ss-comment">
+                  <div class="ss-comment-meta">
+                    <strong><%= c.author || 'Guest' %></strong>
+                    <span><%= c.createdAt || '' %></span>
+                  </div>
+                  <p><%= c.body %></p>
+                </li>
+              <% }); %>
+            </ul>
+          <% } else { %>
+            <p class="ss-tagline" style="margin-top:12px;">No comments yet—start the wall above.</p>
+          <% } %>
         </section>
 
         <details class="ss-card">
-          <summary>Edit Profile &amp; Scoped CSS</summary>
-          <form action="/editProfile/updateProfile" method="POST" class="ss-form">
+          <summary>Edit Profile, Top 8 &amp; Scoped CSS</summary>
+          <form action="/editProfile/updateProfile" method="POST" class="ss-form" style="margin-top:12px;">
             <label for="displayName">Display Name</label>
             <input id="displayName" name="displayName" type="text" value="<%= (profile && profile.displayName) || '' %>">
             <label for="tagline">Tagline / Status</label>
@@ -107,6 +112,22 @@
             <input id="songTitle" name="songTitle" type="text" value="<%= (profile && profile.songTitle) || '' %>">
             <label for="bio">About Me</label>
             <textarea id="bio" name="bio" rows="3"><%= (profile && profile.bio) || '' %></textarea>
+            <label for="meetBio">Blurbs</label>
+            <textarea id="meetBio" name="meetBio" rows="2"><%= (profile && profile.meetBio) || '' %></textarea>
+
+            <% for (let i = 0; i < 8; i++) { const slot = top8List[i] || {}; %>
+              <div class="ss-status-bar" style="margin-top:4px;">
+                <div>
+                  <label for="top8_name_<%= i %>">Top 8 #<%= i + 1 %> Name</label>
+                  <input id="top8_name_<%= i %>" name="top8_name_<%= i %>" type="text" value="<%= slot.name || '' %>">
+                </div>
+                <div>
+                  <label for="top8_avatar_<%= i %>">Avatar URL</label>
+                  <input id="top8_avatar_<%= i %>" name="top8_avatar_<%= i %>" type="text" value="<%= slot.avatar || '' %>">
+                </div>
+              </div>
+            <% } %>
+
             <label for="customCss">Scoped CSS (applies inside #socialsync-canvas)</label>
             <textarea id="customCss" name="customCss" rows="4"><%= (profile && profile.customCss) || '' %></textarea>
             <label><input type="checkbox" name="resetClassicTheme" value="1"> Reset custom CSS</label>

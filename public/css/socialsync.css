@@ -1,0 +1,230 @@
+#socialsync-canvas {
+  --ss-bg: #eef2f7;
+  --ss-surface: #ffffff;
+  --ss-surface-alt: #f7f9fc;
+  --ss-ink: #16202a;
+  --ss-muted: #526071;
+  --ss-border: #c8d3e0;
+  --ss-accent: #1d4ed8;
+  --ss-accent-soft: #dbeafe;
+  max-width: 1120px;
+  margin: 24px auto;
+  padding: 0 16px 40px;
+  color: var(--ss-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+#socialsync-canvas .ss-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 6px;
+}
+
+#socialsync-canvas .ss-brand {
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+}
+
+#socialsync-canvas .ss-nav {
+  display: flex;
+  gap: 14px;
+  font-size: 0.92rem;
+}
+
+#socialsync-canvas .ss-nav a {
+  color: var(--ss-accent);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+#socialsync-canvas .ss-nav a[aria-current="page"] {
+  background: var(--ss-accent-soft);
+  font-weight: 600;
+}
+
+#socialsync-canvas .ss-status-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--ss-surface-alt);
+  border: 1px solid var(--ss-border);
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
+#socialsync-canvas .ss-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  #socialsync-canvas .ss-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+#socialsync-canvas .ss-col-left,
+#socialsync-canvas .ss-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#socialsync-canvas .ss-card {
+  background: var(--ss-surface);
+  border: 1px solid var(--ss-border);
+  border-radius: 6px;
+  padding: 16px;
+}
+
+#socialsync-canvas .ss-card h1 {
+  margin: 0 0 6px;
+  font-size: 1.4rem;
+}
+
+#socialsync-canvas .ss-card h2 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ss-border);
+}
+
+#socialsync-canvas .ss-tagline {
+  margin: 0 0 10px;
+  color: var(--ss-muted);
+  font-size: 0.92rem;
+}
+
+#socialsync-canvas .ss-interests {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 6px 10px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+#socialsync-canvas .ss-interests dt {
+  font-weight: 600;
+  color: var(--ss-muted);
+}
+
+#socialsync-canvas .ss-interests dd {
+  margin: 0;
+  word-break: break-word;
+}
+
+#socialsync-canvas .ss-top8 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 560px) {
+  #socialsync-canvas .ss-top8 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#socialsync-canvas .ss-top8-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--ss-surface-alt);
+  border: 1px solid var(--ss-border);
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+#socialsync-canvas .ss-top8-tile img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #dce4ee;
+}
+
+#socialsync-canvas .ss-form {
+  display: grid;
+  gap: 8px;
+}
+
+#socialsync-canvas .ss-form label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+#socialsync-canvas .ss-form input,
+#socialsync-canvas .ss-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--ss-border);
+  border-radius: 4px;
+  font: inherit;
+  background: #fff;
+}
+
+#socialsync-canvas .ss-form button,
+#socialsync-canvas summary {
+  cursor: pointer;
+}
+
+#socialsync-canvas .ss-form button {
+  justify-self: start;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ss-accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+#socialsync-canvas .ss-comments {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+#socialsync-canvas .ss-comment {
+  padding: 12px;
+  background: var(--ss-surface-alt);
+  border: 1px solid var(--ss-border);
+  border-radius: 6px;
+}
+
+#socialsync-canvas .ss-comment-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.82rem;
+  color: var(--ss-muted);
+}
+
+#socialsync-canvas .ss-comment p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+#socialsync-canvas details.ss-card > summary {
+  font-weight: 700;
+  list-style: none;
+}
