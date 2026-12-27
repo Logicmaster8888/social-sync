@@ -1,3 +1,23 @@
-<div class="profile-section" data-section="contactInfoInputs">
-  <!-- TODO: wire contactInfoInputs fields -->
+<div class="profile-section ss-box" data-section="contactInfoInputs">
+  <div class="ss-box-hd">Identity, Mood &amp; Profile Song</div>
+  <div class="ss-box-body">
+    <label>Display Name<br>
+      <input type="text" name="displayName" value="<%= (profile && profile.displayName) || '' %>">
+    </label><br><br>
+    <label>Tagline / Extended Network<br>
+      <input type="text" name="tagline" value="<%= (profile && profile.tagline) || '' %>">
+    </label><br><br>
+    <label>Mood<br>
+      <input type="text" name="mood" placeholder="e.g. caffeinated" value="<%= (profile && profile.mood) || '' %>">
+    </label><br><br>
+    <label>Custom URL<br>
+      <input type="text" name="customUrl" value="<%= (profile && profile.customUrl) || '' %>">
+    </label><br><br>
+    <label>Song Title<br>
+      <input type="text" name="songTitle" value="<%= (profile && profile.songTitle) || '' %>">
+    </label><br><br>
+    <label>Audio URL (optional .mp3 / local path)<br>
+      <input type="text" name="songUrl" value="<%= (profile && profile.songUrl) || '' %>">
+    </label>
+  </div>
 </div>

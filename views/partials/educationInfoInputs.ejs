@@ -1,3 +1,17 @@
-<div class="profile-section" data-section="educationInfoInputs">
-  <!-- TODO: wire educationInfoInputs fields -->
+<div class="profile-section ss-box" data-section="educationInfoInputs">
+  <div class="ss-box-hd ss-box-hd--peach">Blurbs &amp; Interests</div>
+  <div class="ss-box-body">
+    <label>About Me<br>
+      <textarea name="bio" rows="4"><%= (profile && profile.bio) || '' %></textarea>
+    </label><br><br>
+    <label>Who I'd Like to Meet<br>
+      <textarea name="meetBio" rows="3"><%= (profile && profile.meetBio) || '' %></textarea>
+    </label><br><br>
+    <% const interests = (profile && profile.interests) || {}; %>
+    <label>General Interests<br><input type="text" name="interest_general" value="<%= interests.general || '' %>"></label><br><br>
+    <label>Music<br><input type="text" name="interest_music" value="<%= interests.music || '' %>"></label><br><br>
+    <label>Movies<br><input type="text" name="interest_movies" value="<%= interests.movies || '' %>"></label><br><br>
+    <label>Books<br><input type="text" name="interest_books" value="<%= interests.books || '' %>"></label><br><br>
+    <label>Heroes<br><input type="text" name="interest_heroes" value="<%= interests.heroes || '' %>"></label>
+  </div>
 </div>

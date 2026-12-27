@@ -320,9 +320,7 @@ app.use(methodOverride('_method')); // Method override // Fruits
 //     res.render('404')
 // }); // Fruits
 
-app.get('/', (req, res) => {
-    res.send('Hello from Social Sync App'); 
-});
+app.get('/', (req, res) => res.redirect('/profile'));
 
 
 // Start the server

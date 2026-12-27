@@ -1,3 +1,17 @@
-<div class="profile-section" data-section="accountInfoInputs">
-  <!-- TODO: wire accountInfoInputs fields -->
+<div class="profile-section ss-box" data-section="accountInfoInputs">
+  <div class="ss-box-hd">Top 8 Friends &amp; Scoped Custom CSS</div>
+  <div class="ss-box-body">
+    <% const top8 = (profile && profile.top8) || []; %>
+    <% for (let i = 0; i < 8; i++) { %>
+      <div style="margin-bottom:6px;">
+        <strong>#<%= i + 1 %>:</strong>
+        <input type="text" name="top8_name_<%= i %>" placeholder="Friend name" value="<%= (top8[i] && top8[i].name) || '' %>">
+        <input type="text" name="top8_avatar_<%= i %>" placeholder="Avatar URL" value="<%= (top8[i] && top8[i].avatar) || '' %>">
+      </div>
+    <% } %>
+    <label>Scoped Custom CSS (applied inside <code>#socialsync-canvas</code> only)<br>
+      <textarea name="customCss" rows="6" placeholder="#socialsync-canvas .ss-box-hd { background: #111111; }"><%= (profile && profile.customCss) || '' %></textarea>
+    </label><br>
+    <label><input type="checkbox" name="resetClassicTheme" value="1"> Reset to classic blue/peach theme</label>
+  </div>
 </div>
